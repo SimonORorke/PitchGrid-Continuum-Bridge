@@ -2071,9 +2071,9 @@ dependencies = [
 
 [[package]]
 name = "googletest"
-version = "0.14.3"
+version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f6b5e2f2b556b7b90297a5a35c8267dd43a537923d2b329beefdba2b4ec19d94"
+checksum = "bbf6fa5a7abb4b1844c9842aef44f3cba42ae1a5cff366624f72cff1053c9138"
 dependencies = [
  "googletest_macro",
  "num-traits",
@@ -2083,9 +2083,9 @@ dependencies = [
 
 [[package]]
 name = "googletest_macro"
-version = "0.14.3"
+version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2ae6abc96141edd26bf5aeec0f119c129c44de3ced09e5073711a02cb74725d0"
+checksum = "0143c521fc404d253d90c9541f598286de9600d03bdcae827517625503cd49b0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3945,9 +3945,9 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
 name = "open"
-version = "5.4.4"
+version = "5.4.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aa576c76302b7b808eecc68061e67336c47833ef9d22caa74dda10fa9675eebc"
+checksum = "8d8c8b8e725ad26404d6896eb2f064294a0a7b4f1d9120210d85544684c4ca95"
 dependencies = [
  "is-wsl",
  "libc",
@@ -5024,7 +5024,7 @@ checksum = "e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e"
 
 [[package]]
 name = "simonor"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "simonor-core",
  "simonor-testing",
@@ -5032,7 +5032,7 @@ dependencies = [
 
 [[package]]
 name = "simonor-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "directories",
  "log",
@@ -5048,7 +5048,7 @@ dependencies = [
 
 [[package]]
 name = "simonor-testing"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "midly",
  "simonor-core",

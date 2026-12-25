@@ -43,9 +43,9 @@ env_logger = "0.11.11"
 # Used for window attributes hook and winit monitor access across platforms.
 # Must track the slint version exactly.
 i-slint-backend-winit = "=1.17.1"
-log = "0.4.34"
+log = "0.4.35"
 midly = "0.5.3"
-open = "5.4.4"
+open = "5.4.5"
 rayon = "1.12.0"
 rosc = "0.11.4"
 # round really is used, in tuning_params.rs, even though, for unknown reason, it is
@@ -82,7 +82,7 @@ app_info = { path = "app_info" }
 embed-resource = "3.0.12"
 
 [dev-dependencies]
-googletest = "0.14.3"
+googletest = "0.15.0"
 simonor = { path = "../simonor", features = ["testing"] }
 # Once simonor is stable and pushed to remote Git, update the dependency to point
 # to its Git repo:
