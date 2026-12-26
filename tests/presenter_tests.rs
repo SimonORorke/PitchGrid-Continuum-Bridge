@@ -9,7 +9,7 @@ use googletest::matchers::{
     contains_substring, displays_as, eq, err, len, not, ok, some, starts_with};
 use log::debug;
 use slint::ComponentHandle;
-use simonor::{DeviceType, MidiDesktopSettings, SharedMidiSender};
+use simonor::{DesktopSettings, DeviceType, MidiDesktopSettings, SharedMidiSender};
 use simonor::testing::MockReleaseInfo;
 use simonor::testing::mock_io::{input_state, output_state};
 use simonor::testing::{MockMidiManager, mock_midi_manager};

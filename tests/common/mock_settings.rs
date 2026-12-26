@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::sync::{LazyLock, Mutex, MutexGuard};
 use pitchgrid_continuum::ISettings;
-use simonor::{MidiDesktopSettings, PathFinder};
+use simonor::{DesktopSettings, MidiDesktopSettings, PathFinder};
 
 pub fn mock_settings() -> MutexGuard<'static, MockSettings> {
     MOCK_SETTINGS.lock().unwrap_or_else(|e| e.into_inner())
@@ -65,7 +65,7 @@ impl MockSettings {
     }
 }
 
-impl MidiDesktopSettings for MockSettings {
+impl DesktopSettings for MockSettings {
     fn auto_check_new_versions(&self) -> bool {
         MOCK_SETTINGS.lock().unwrap_or_else(
             |e| e.into_inner()).auto_check_new_versions
@@ -103,6 +103,24 @@ impl MidiDesktopSettings for MockSettings {
         MOCK_SETTINGS.lock().unwrap_or_else(|e| e.into_inner()).main_window_y = value;
     }
 
+    fn read_from_file(&mut self) -> Result<(), Box<dyn Error>> {
+        match MOCK_SETTINGS.lock().unwrap_or_else(|e| e.into_inner()).read_from_file_err.clone() {
+            None => Ok(()),
+            Some(msg) => Err(msg.into()),
+        }
+    }
+
+    fn write_to_file(&mut self) -> Result<(), Box<dyn Error>> {
+        match MOCK_SETTINGS.lock().unwrap_or_else(|e| e.into_inner()).write_to_file_err.clone() {
+            None => Ok(()),
+            Some(msg) => Err(msg.into()),
+        }
+    }
+
+    fn set_system_path_finder(&mut self, _path_finder: Box<dyn PathFinder>) {}
+}
+
+impl MidiDesktopSettings for MockSettings {
     fn midi_input_device(&self) -> &str {
         Box::leak(MOCK_SETTINGS.lock().unwrap_or_else(|e| e.into_inner())
             .midi_input_device.clone().into_boxed_str())
@@ -122,22 +140,6 @@ impl MidiDesktopSettings for MockSettings {
         MOCK_SETTINGS.lock().unwrap_or_else(|e| e.into_inner()).midi_output_device =
             value.to_string();
     }
-
-    fn read_from_file(&mut self) -> Result<(), Box<dyn Error>> {
-        match MOCK_SETTINGS.lock().unwrap_or_else(|e| e.into_inner()).read_from_file_err.clone() {
-            None => Ok(()),
-            Some(msg) => Err(msg.into()),
-        }
-    }
-
-    fn write_to_file(&mut self) -> Result<(), Box<dyn Error>> {
-        match MOCK_SETTINGS.lock().unwrap_or_else(|e| e.into_inner()).write_to_file_err.clone() {
-            None => Ok(()),
-            Some(msg) => Err(msg.into()),
-        }
-    }
-
-    fn set_system_path_finder(&mut self, _path_finder: Box<dyn PathFinder>) {}
 }
 
 impl ISettings for MockSettings {

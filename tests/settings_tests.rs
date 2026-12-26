@@ -2,7 +2,7 @@ mod common;
 
 use googletest::assert_that;
 use googletest::matchers::{eq, ok};
-use simonor::MidiDesktopSettings;
+use simonor::{DesktopSettings, MidiDesktopSettings};
 use simonor::testing::TempPathFinder;
 use pitchgrid_continuum::{ISettings, Settings};
 

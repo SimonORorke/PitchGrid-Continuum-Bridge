@@ -31,6 +31,7 @@ pub trait UiDeviceStrategy: Send + Sync {
     fn other_device_strategy(&self) -> Box<dyn UiDeviceStrategy>;
 }
 
+#[derive(Clone)]
 pub struct UiInputStrategy {
     midi_strategy: Box<dyn MidiDeviceStrategy>,
 }
@@ -38,13 +39,6 @@ pub struct UiInputStrategy {
 impl UiInputStrategy {
     pub fn new() -> Self {
         Self { midi_strategy: Box::new(MidiInputStrategy::new()) }
-    }
-}
-
-impl Clone for UiInputStrategy {
-    fn clone(&self) -> Self {
-        // Both MidiDeviceStrategy and its supertrait have a clone_box, so name the trait.
-        Self { midi_strategy: MidiDeviceStrategy::clone_box(&*self.midi_strategy) }
     }
 }
 
@@ -118,6 +112,7 @@ impl UiDeviceStrategy for UiInputStrategy {
     }
 }
 
+#[derive(Clone)]
 pub struct UiOutputStrategy {
     midi_strategy: Box<dyn MidiDeviceStrategy>,
 }
@@ -125,13 +120,6 @@ pub struct UiOutputStrategy {
 impl UiOutputStrategy {
     pub fn new() -> Self {
         Self { midi_strategy: Box::new(MidiOutputStrategy::new()) }
-    }
-}
-
-impl Clone for UiOutputStrategy {
-    fn clone(&self) -> Self {
-        // Both MidiDeviceStrategy and its supertrait have a clone_box, so name the trait.
-        Self { midi_strategy: MidiDeviceStrategy::clone_box(&*self.midi_strategy) }
     }
 }
 
