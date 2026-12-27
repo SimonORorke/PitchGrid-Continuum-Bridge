@@ -3,7 +3,7 @@ use serde::{Serialize, Deserialize};
 use app_info::APP_TITLE;
 use log::trace;
 use simonor::{DesktopSettings, MidiDesktopSettings, PathFinder, SettingsFileIo};
-use crate::{ISettings, OverrideRoundingInitial};
+use crate::{ISettings, OverrideRoundingInit};
 
 /// Application settings, serialised to file.
 #[derive(Serialize, Deserialize, Debug)]
@@ -16,7 +16,7 @@ pub struct Settings {
     midi_output_device: String,
     osc_listening_port: u16,
     pitch_table: u8,
-    override_rounding_initial: u8,
+    override_rounding_init: u8,
     override_rounding_rate: bool,
     root_freq_override_index: u8,
     rounding_rate: u8,
@@ -35,7 +35,7 @@ impl Settings {
             midi_output_device: String::new(),
             osc_listening_port: 0,
             pitch_table: 0,
-            override_rounding_initial: OverrideRoundingInitial::default() as u8,
+            override_rounding_init: OverrideRoundingInit::default() as u8,
             override_rounding_rate: true,
             root_freq_override_index: 0,
             rounding_rate: 127,
@@ -81,7 +81,7 @@ impl DesktopSettings for Settings {
             self.midi_output_device = settings.midi_output_device;
             self.osc_listening_port = settings.osc_listening_port;
             self.pitch_table = settings.pitch_table;
-            self.override_rounding_initial = settings.override_rounding_initial;
+            self.override_rounding_init = settings.override_rounding_init;
             self.override_rounding_rate = settings.override_rounding_rate;
             self.root_freq_override_index = settings.root_freq_override_index;
             self.rounding_rate = settings.rounding_rate;
@@ -139,12 +139,12 @@ impl ISettings for Settings {
         self.pitch_table = value;
     }
 
-    fn override_rounding_initial(&self) -> OverrideRoundingInitial {
-        OverrideRoundingInitial::from_u8(self.override_rounding_initial)
+    fn override_rounding_init(&self) -> OverrideRoundingInit {
+        OverrideRoundingInit::from_u8(self.override_rounding_init)
     }
 
-    fn set_override_rounding_initial(&mut self, value: OverrideRoundingInitial) {
-        self.override_rounding_initial = value as u8;
+    fn set_override_rounding_init(&mut self, value: OverrideRoundingInit) {
+        self.override_rounding_init = value as u8;
     }
 
     fn override_rounding_rate(&self) -> bool {

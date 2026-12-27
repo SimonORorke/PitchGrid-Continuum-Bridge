@@ -9,7 +9,7 @@ use log::trace;
 use slint::{CloseRequestResponse, ComponentHandle, Weak};
 use app_info::{APP_TITLE, COPYRIGHT, DOCUMENTATION_LINK, LICENSE, PROJECT_LINK, RELEASES_LINK,
                VERSION};
-use pitchgrid_continuum::{AboutWindow, ComboBoxItem, ComboBoxModel, MainWindow, NewVersionWindow, Osc, OverrideRoundingInitial, Presenter, SharedPresenter, SlintDeviceType, Tuner, UiDeviceStrategy, UiInputStrategy, UiMethods, UiOutputStrategy};
+use pitchgrid_continuum::{AboutWindow, ComboBoxItem, ComboBoxModel, MainWindow, NewVersionWindow, Osc, OverrideRoundingInit, Presenter, SharedPresenter, SlintDeviceType, Tuner, UiDeviceStrategy, UiInputStrategy, UiMethods, UiOutputStrategy};
 use pitchgrid_continuum::global;
 
 /// main.rs is part of the view in the Model-View-Presenter (MVP) pattern.
@@ -33,7 +33,7 @@ fn main() {
     let about_window: Rc<RefCell<Option<AboutWindow>>> = Rc::new(RefCell::new(None));
     init_ui_handlers(&main_window, &new_version_window, presenter.clone(), ui_methods.clone(),
                      about_window.clone());
-    set_override_rounding_initial_model(&main_window);
+    set_override_rounding_init_model(&main_window);
     set_root_notes_model(&main_window);
     set_osc_listening_ports_model(&main_window);
     set_pitch_tables_model(&main_window);
@@ -153,16 +153,16 @@ fn init_ui_handlers(main_window: &MainWindow, new_version_window: &NewVersionWin
     }
     {
         let presenter: SharedPresenter = Arc::clone(&presenter);
-        main_window.on_selected_root_note_changed(move |index| {
+        main_window.on_root_note_changed(move |index| {
             spawn_presenter_action(&presenter, move |c| c.set_root_freq_override(index as usize));
         });
     }
     {
         let presenter: SharedPresenter = Arc::clone(&presenter);
-        main_window.on_selected_override_rounding_initial_changed(move |override_rounding_initial| {
+        main_window.on_override_rounding_init_changed(move |override_rounding_init| {
             spawn_presenter_action(&presenter, move |c|
-                c.set_override_rounding_initial(
-                    OverrideRoundingInitial::from_i32(override_rounding_initial)));
+                c.set_override_rounding_init(
+                    OverrideRoundingInit::from_i32(override_rounding_init)));
         });
     }
     {
@@ -179,13 +179,13 @@ fn init_ui_handlers(main_window: &MainWindow, new_version_window: &NewVersionWin
     }
     {
         let presenter: SharedPresenter = Arc::clone(&presenter);
-        main_window.on_selected_osc_listening_port_changed(move |index| {
+        main_window.on_osc_listening_port_changed(move |index| {
             spawn_presenter_action(&presenter, move |c| c.set_osc_listening_port(index as usize));
         });
     }
     {
         let presenter: SharedPresenter = Arc::clone(&presenter);
-        main_window.on_selected_pitch_table_changed(move |index| {
+        main_window.on_pitch_table_changed(move |index| {
             spawn_presenter_action(&presenter, move |c| c.set_pitch_table(index as usize));
         });
     }
@@ -285,13 +285,13 @@ fn set_osc_listening_ports_model(main_window: &MainWindow) {
     main_window.set_osc_listening_ports_model(slint::ModelRc::from(model));
 }
 
-fn set_override_rounding_initial_model(main_window: &MainWindow) {
-    let items: Vec<ComboBoxItem> = OverrideRoundingInitial::descriptions()
+fn set_override_rounding_init_model(main_window: &MainWindow) {
+    let items: Vec<ComboBoxItem> = OverrideRoundingInit::descriptions()
         .iter()
         .map(|description| ComboBoxItem { text: description.into() })
         .collect();
     let model = Rc::new(ComboBoxModel(items));
-    main_window.set_override_rounding_initial_model(slint::ModelRc::from(model));
+    main_window.set_override_rounding_init_model(slint::ModelRc::from(model));
 }
 
 fn set_pitch_tables_model(main_window: &MainWindow) {

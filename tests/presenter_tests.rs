@@ -48,7 +48,7 @@ fn init_from_settings() {
     settings.set_osc_listening_port(LISTENING_PORT);
     settings.set_pitch_table(PITCH_TABLE);
     settings.set_root_freq_override_index(ROOT_FREQ_OVERRIDE_INDEX);
-    settings.set_override_rounding_initial(OVERRIDE_ROUNDING_INITIAL);
+    settings.set_override_rounding_init(OVERRIDE_ROUNDING_INITIAL);
     settings.set_override_rounding_rate(OVERRIDE_ROUNDING_RATE);
     settings.set_rounding_rate(ROUNDING_RATE);
     let presenter = create_presenter(settings, true);
@@ -98,11 +98,11 @@ fn init_no_settings() {
     assert_that!(mock_ui_methods().show_message_msg, some(eq("Connect MIDI output device")));
     assert_that!(mock_ui_methods().show_message_msg_type, some(eq(MessageType::Warning)));
     assert_that!(mock_osc().listening_port, some(eq(Osc::default_listening_port())));
-    assert_that!(mock_ui_methods().selected_osc_listening_port_index,
+    assert_that!(mock_ui_methods().osc_listening_port_index,
         some(eq(Osc::listening_port_index())));
     assert_that!(Tuner::pitch_table(), eq(Tuner::default_pitch_table()));
-    assert_that!(mock_ui_methods().selected_pitch_table_index, some(eq(0)));
-    assert_that!(mock_ui_methods().override_rounding_initial, some(eq(true)));
+    assert_that!(mock_ui_methods().pitch_table_index, some(eq(0)));
+    assert_that!(mock_ui_methods().override_rounding_init, some(eq(true)));
     assert_that!(mock_ui_methods().override_rounding_rate, some(eq(true)));
     assert_that!(mock_ui_methods().root_freq_override_index, some(eq(0)));
     assert_that!(mock_ui_methods().rounding_rate, some(eq(127)));
@@ -687,15 +687,15 @@ fn set_root_freq_override() {
 }
 
 #[googletest::gtest]
-fn set_override_rounding_initial() {
+fn set_override_rounding_init() {
     let _guard = test_mutex_guard();
-    debug!("set_override_rounding_initial");
+    debug!("set_override_rounding_init");
     const OVERRIDE_ROUNDING_INITIAL: bool = false; // as the default is true
     let presenter = create_presenter(MockSettings::new(), true);
     presenter.lock().unwrap().init(&presenter);
-    assert_that!(mock_settings().override_rounding_initial, eq(true));
-    presenter.lock().unwrap().set_override_rounding_initial(OVERRIDE_ROUNDING_INITIAL);
-    assert_that!(mock_settings().override_rounding_initial, eq(OVERRIDE_ROUNDING_INITIAL));
+    assert_that!(mock_settings().override_rounding_init, eq(true));
+    presenter.lock().unwrap().set_override_rounding_init(OVERRIDE_ROUNDING_INITIAL);
+    assert_that!(mock_settings().override_rounding_init, eq(OVERRIDE_ROUNDING_INITIAL));
 }
 
 #[googletest::gtest]

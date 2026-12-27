@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 use log::{debug, trace};
 use crate::{FormattedTuningParams, IUiMethods, MessageType, NewVersionCallbacks,
-            OverrideRoundingInitial, UiDeviceStrategy};
+            OverrideRoundingInit, UiDeviceStrategy};
 
 /// The view-facing facade the `Presenter` speaks through.
 ///
@@ -49,16 +49,16 @@ impl Presentation {
         self.ui_methods.focus_device(device_strategy);
     }
 
-    pub(crate) fn set_selected_osc_listening_port_index(&self, index: usize) {
-        self.ui_methods.set_selected_osc_listening_port_index(index);
+    pub(crate) fn set_osc_listening_port_index(&self, index: usize) {
+        self.ui_methods.set_osc_listening_port_index(index);
     }
 
-    pub(crate) fn set_selected_pitch_table_index(&self, index: usize) {
-        self.ui_methods.set_selected_pitch_table_index(index);
+    pub(crate) fn set_pitch_table_index(&self, index: usize) {
+        self.ui_methods.set_pitch_table_index(index);
     }
 
-    pub(crate) fn set_override_rounding_initial(&self, value: OverrideRoundingInitial) {
-        self.ui_methods.set_selected_override_rounding_initial(value);
+    pub(crate) fn set_override_rounding_init(&self, value: OverrideRoundingInit) {
+        self.ui_methods.set_override_rounding_init(value);
     }
 
     pub(crate) fn set_override_rounding_rate(&self, value: bool) {

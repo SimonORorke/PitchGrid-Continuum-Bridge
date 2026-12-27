@@ -8,7 +8,7 @@ use simonor::{
 use app_info::{APP_TITLE, RELEASES_LINK, VERSION};
 use crate::{
     ContinuumProtocol, ContinuumProtocolListener, ContinuumProtocolReceiver, IContinuumProtocol,
-    IOsc, ISettings, IUiMethods, Osc, OscCallbacks, OverrideRoundingInitial,
+    IOsc, ISettings, IUiMethods, Osc, OscCallbacks, OverrideRoundingInit,
     Presentation, Settings, Tuner, TuningParams,
     TuningUpdateWatchdog, UiDeviceStrategy, UiInputStrategy, UiOutputStrategy,
 };
@@ -132,7 +132,7 @@ impl Presenter {
         let pitch_table: u8;
         let input_device_name: String;
         let output_device_name: String;
-        let override_rounding_initial: OverrideRoundingInitial;
+        let override_rounding_init: OverrideRoundingInit;
         let override_rounding_rate: bool;
         let root_freq_override_index: usize;
         let rounding_rate: u8;
@@ -159,7 +159,7 @@ impl Presenter {
                         Tuner::default_pitch_table()
                     }
                 };
-                override_rounding_initial = self.settings.override_rounding_initial();
+                override_rounding_init = self.settings.override_rounding_init();
                 override_rounding_rate = self.settings.override_rounding_rate();
                 root_freq_override_index = self.settings.root_freq_override_index() as usize;
                 rounding_rate = self.settings.rounding_rate();
@@ -196,15 +196,15 @@ impl Presenter {
             self.connect_initial_device(&input_strategy);
         }
         self.osc.set_listening_port(osc_listening_port);
-        self.presentation.set_selected_osc_listening_port_index(Osc::listening_port_index());
+        self.presentation.set_osc_listening_port_index(Osc::listening_port_index());
         trace!("init: Configuring tuner");
         self.tuner.init(pitch_table);
-        self.presentation.set_selected_pitch_table_index(self.tuner.pitch_table_index());
-        self.tuner.set_override_rounding_initial(override_rounding_initial.clone());
+        self.presentation.set_pitch_table_index(self.tuner.pitch_table_index());
+        self.tuner.set_override_rounding_init(override_rounding_init.clone());
         self.tuner.set_override_rounding_rate(override_rounding_rate);
         self.tuner.set_root_freq_override_note_no(root_freq_override_index, false);
         self.tuner.set_rounding_rate(rounding_rate);
-        self.presentation.set_override_rounding_initial(override_rounding_initial);
+        self.presentation.set_override_rounding_init(override_rounding_init);
         self.presentation.set_override_rounding_rate(override_rounding_rate);
         self.presentation.set_root_freq_override_index(root_freq_override_index);
         self.presentation.set_rounding_rate(rounding_rate);
@@ -379,9 +379,9 @@ impl Presenter {
         self.settings.set_root_freq_override_index(index);
     }
 
-    pub fn set_override_rounding_initial(&mut self, value: OverrideRoundingInitial) {
-        self.tuner.set_override_rounding_initial(value.clone());
-        self.settings.set_override_rounding_initial(value);
+    pub fn set_override_rounding_init(&mut self, value: OverrideRoundingInit) {
+        self.tuner.set_override_rounding_init(value.clone());
+        self.settings.set_override_rounding_init(value);
     }
 
     pub fn set_override_rounding_rate(&mut self, value: bool) {

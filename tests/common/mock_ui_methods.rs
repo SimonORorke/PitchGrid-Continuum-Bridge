@@ -1,7 +1,7 @@
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard};
 use pitchgrid_continuum::{
     FormattedTuningParams, IUiMethods, MessageType, NewVersionCallbacks,
-    OverrideRoundingInitial, UiDeviceStrategy,
+    OverrideRoundingInit, UiDeviceStrategy,
 };
 
 pub fn mock_ui_methods() -> MutexGuard<'static, MockUiMethods> {
@@ -50,12 +50,12 @@ pub struct MockUiMethods {
     pub main_window_position_x: Option<i32>,
     pub main_window_position_y: Option<i32>,
 
-    pub override_rounding_initial: Option<OverrideRoundingInitial>,
+    pub override_rounding_init: Option<OverrideRoundingInit>,
     pub override_rounding_rate: Option<bool>,
     pub rounding_rate: Option<u8>,
     pub root_freq_override_index: Option<usize>,
-    pub selected_osc_listening_port_index: Option<usize>,
-    pub selected_pitch_table_index: Option<usize>,
+    pub osc_listening_port_index: Option<usize>,
+    pub pitch_table_index: Option<usize>,
 }
 
 impl MockUiMethods {
@@ -98,12 +98,12 @@ impl MockUiMethods {
 
             main_window_position_x: None,
             main_window_position_y: None,
-            override_rounding_initial: None,
+            override_rounding_init: None,
             override_rounding_rate: None,
             rounding_rate: None,
             root_freq_override_index: None,
-            selected_osc_listening_port_index: None,
-            selected_pitch_table_index: None,
+            osc_listening_port_index: None,
+            pitch_table_index: None,
         }
     }
 
@@ -193,15 +193,10 @@ impl IUiMethods for MockUiMethods {
         state.main_window_position_y = Some(y);
     }
 
-    fn set_selected_override_rounding_initial(&self, value: OverrideRoundingInitial) {
+    fn set_override_rounding_init(&self, value: OverrideRoundingInit) {
         MOCK_UI_METHODS.lock().unwrap_or_else(|e| e.into_inner())
-            .override_rounding_initial = Some(value);
+            .override_rounding_init = Some(value);
     }
-
-    // fn set_override_rounding_initial(&self, value: bool) {
-    //     MOCK_UI_METHODS.lock().unwrap_or_else(|e| e.into_inner()).override_rounding_initial =
-    //         Some(value);
-    // }
 
     fn set_override_rounding_rate(&self, value: bool) {
         MOCK_UI_METHODS.lock().unwrap_or_else(|e| e.into_inner()).override_rounding_rate =
@@ -217,13 +212,13 @@ impl IUiMethods for MockUiMethods {
         MOCK_UI_METHODS.lock().unwrap_or_else(|e| e.into_inner()).rounding_rate = Some(rate);
     }
 
-    fn set_selected_osc_listening_port_index(&self, index: usize) {
+    fn set_osc_listening_port_index(&self, index: usize) {
         MOCK_UI_METHODS.lock().unwrap_or_else(|e| e.into_inner())
-            .selected_osc_listening_port_index = Some(index);
+            .osc_listening_port_index = Some(index);
     }
 
-    fn set_selected_pitch_table_index(&self, index: usize) {
-        MOCK_UI_METHODS.lock().unwrap_or_else(|e| e.into_inner()).selected_pitch_table_index =
+    fn set_pitch_table_index(&self, index: usize) {
+        MOCK_UI_METHODS.lock().unwrap_or_else(|e| e.into_inner()).pitch_table_index =
             Some(index);
     }
 }

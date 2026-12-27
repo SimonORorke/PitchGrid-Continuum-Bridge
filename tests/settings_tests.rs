@@ -29,7 +29,7 @@ fn persist() {
     settings.set_midi_output_device(MIDI_OUTPUT_DEVICE);
     settings.set_osc_listening_port(OSC_LISTENING_PORT);
     settings.set_root_freq_override_index(ROOT_FREQ_OVERRIDE_INDEX);
-    settings.set_override_rounding_initial(OVERRIDE_ROUNDING_INITIAL);
+    settings.set_override_rounding_init(OVERRIDE_ROUNDING_INITIAL);
     settings.set_override_rounding_rate(OVERRIDE_ROUNDING_RATE);
     settings.set_rounding_rate(ROUNDING_RATE);
     let temp_path_finder = TempPathFinder::new();
@@ -48,7 +48,7 @@ fn persist() {
     assert_that!(settings.pitch_table(), eq(PITCH_TABLE));
     assert_that!(settings.osc_listening_port(), eq(OSC_LISTENING_PORT));
     assert_that!(settings.root_freq_override_index(), eq(ROOT_FREQ_OVERRIDE_INDEX));
-    assert_that!(settings.override_rounding_initial(), eq(OVERRIDE_ROUNDING_INITIAL));
+    assert_that!(settings.override_rounding_init(), eq(OVERRIDE_ROUNDING_INITIAL));
     assert_that!(settings.override_rounding_rate(), eq(OVERRIDE_ROUNDING_RATE));
     assert_that!(settings.rounding_rate(), eq(ROUNDING_RATE));
 }

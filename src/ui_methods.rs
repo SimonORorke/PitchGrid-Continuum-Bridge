@@ -10,7 +10,7 @@ use app_info::APP_TITLE;
 use crate::{
     CenteredDialog, ComboBoxItem, ComboBoxModel, FormattedTuningParams,
     IUiMethods, MainWindow, MessageType, NewVersionCallbacks, NewVersionWindow,
-    OverrideRoundingInitial, SlintMessageType, UiDeviceStrategy,
+    OverrideRoundingInit, SlintMessageType, UiDeviceStrategy,
 };
 
 /// This struct contains the methods called by `Presenter` to make changes to the UI.
@@ -305,9 +305,9 @@ impl IUiMethods for UiMethods {
         });
     }
 
-    fn set_selected_override_rounding_initial(&self, value: OverrideRoundingInitial) {
+    fn set_override_rounding_init(&self, value: OverrideRoundingInit) {
         self.with_main_window(move |main_window| {
-            main_window.set_selected_override_rounding_initial_index(value as i32);
+            main_window.set_override_rounding_init_index(value as i32);
         });
     }
 
@@ -329,15 +329,15 @@ impl IUiMethods for UiMethods {
         });
     }
 
-    fn set_selected_osc_listening_port_index(&self, index: usize) {
+    fn set_osc_listening_port_index(&self, index: usize) {
         self.with_main_window(move |main_window| {
-            main_window.set_selected_osc_listening_port_index(index as i32);
+            main_window.set_osc_listening_port_index(index as i32);
         });
     }
 
-    fn set_selected_pitch_table_index(&self, index: usize) {
+    fn set_pitch_table_index(&self, index: usize) {
         self.with_main_window(move |main_window| {
-            main_window.set_selected_pitch_table_index(index as i32);
+            main_window.set_pitch_table_index(index as i32);
         });
     }
 }
