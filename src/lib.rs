@@ -31,7 +31,7 @@ pub use osc::Osc;
 pub use presenter::{NewVersionCallbacks, NewVersionCallbacksWrapper, Presenter};
 pub use presentation::Presentation;
 pub use settings::Settings;
-pub use tuner::Tuner;
+pub use tuner::{OverrideRoundingInitial, Tuner};
 pub use tuning_params::{FormattedTuningParams, TuningParams};
 pub use tuning_update_watchdog::TuningUpdateWatchdog;
 pub use ui_methods::UiMethods;

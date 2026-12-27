@@ -1,14 +1,52 @@
+use std::cmp::PartialEq;
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use log::{debug, trace};
 use simonor::{SharedMidiSender};
 use crate::{ContinuumMidiBatch, FormattedTuningParams, TuningParams, TuningUpdateSignaller};
 
+#[derive(Clone, PartialEq)]
+pub enum OverrideRoundingInitial {
+   Off,
+    OffUnlessDefaultOn,
+   On
+}
+
+impl OverrideRoundingInitial {
+    pub fn from_i32(number: i32) -> Self {
+        match number {
+            0 => OverrideRoundingInitial::Off,
+            1 => OverrideRoundingInitial::OffUnlessDefaultOn,
+            _ => OverrideRoundingInitial::On
+        }
+    }
+    
+    pub fn from_u8(number: u8) -> Self {
+        Self::from_i32(number as i32)
+    }
+
+    pub fn default() -> Self { OverrideRoundingInitial::On }
+
+    pub fn descriptions() -> Vec<String> {
+        vec![OverrideRoundingInitial::Off.description(),
+            OverrideRoundingInitial::OffUnlessDefaultOn.description(),
+            OverrideRoundingInitial::On.description()]
+    }
+
+    pub fn description(&self) -> String {
+      match self {
+         OverrideRoundingInitial::Off => "Off".into(),
+         OverrideRoundingInitial::OffUnlessDefaultOn => "Off unless default on".into(),
+         OverrideRoundingInitial::On => "On".into()
+      }
+   }
+}
+
 /// A facility for tuning a Continuum from PitchGrid parameters.
 pub struct Tuner {
     is_already_updating: AtomicBool,
     is_another_update_pending: AtomicBool,
-    override_rounding_initial: AtomicBool,
+    override_rounding_initial: AtomicU8,
     override_rounding_rate: AtomicBool,
     print_csv: AtomicBool,
     rounding_rate: AtomicU8,
@@ -27,7 +65,7 @@ impl Tuner {
         Self {
             is_already_updating: AtomicBool::new(false),
             is_another_update_pending: AtomicBool::new(false),
-            override_rounding_initial: AtomicBool::new(false),
+            override_rounding_initial: AtomicU8::new(OverrideRoundingInitial::default() as u8),
             override_rounding_rate: AtomicBool::new(false),
             print_csv: AtomicBool::new(false),
             // print_csv: AtomicBool::new(true),
@@ -127,8 +165,8 @@ impl Tuner {
     }
 
     /// Sets whether initial rounding is to be overridden the next time tuning is sent.
-    pub fn set_override_rounding_initial(&self, value: bool) {
-        self.override_rounding_initial.store(value, Ordering::Relaxed);
+    pub fn set_override_rounding_initial(&self, value: OverrideRoundingInitial) {
+        self.override_rounding_initial.store(value as u8, Ordering::Relaxed);
     }
 
     /// Sets whether rounding rate is to be overridden the next time tuning is sent.
@@ -358,7 +396,10 @@ impl Tuner {
     /// the instrument.
     fn generate_rounding_params(&self) {
         let mut midi_batch = self.midi_batch.lock().unwrap();
-        if self.override_rounding_initial.load(Ordering::Relaxed) {
+        let override_rounding_initial =OverrideRoundingInitial::from_u8(
+            self.override_rounding_initial.load(Ordering::Relaxed));
+        // TODO: OverrideRoundingInitial::OffUnlessDefault
+        if override_rounding_initial == OverrideRoundingInitial::On {
             // Turn on Rounding Initial
             debug!("send_rounding_params: Sending Rounding Initial");
             if midi_batch.print_messages_on_adding {

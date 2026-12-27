@@ -1,9 +1,9 @@
 use std::error::Error;
 use serde::{Serialize, Deserialize};
 use app_info::APP_TITLE;
-use crate::ISettings;
 use log::trace;
 use simonor::{DesktopSettings, MidiDesktopSettings, PathFinder, SettingsFileIo};
+use crate::{ISettings, OverrideRoundingInitial};
 
 /// Application settings, serialised to file.
 #[derive(Serialize, Deserialize, Debug)]
@@ -16,7 +16,7 @@ pub struct Settings {
     midi_output_device: String,
     osc_listening_port: u16,
     pitch_table: u8,
-    override_rounding_initial: bool,
+    override_rounding_initial: u8,
     override_rounding_rate: bool,
     root_freq_override_index: u8,
     rounding_rate: u8,
@@ -35,7 +35,7 @@ impl Settings {
             midi_output_device: String::new(),
             osc_listening_port: 0,
             pitch_table: 0,
-            override_rounding_initial: true,
+            override_rounding_initial: OverrideRoundingInitial::default() as u8,
             override_rounding_rate: true,
             root_freq_override_index: 0,
             rounding_rate: 127,
@@ -139,12 +139,12 @@ impl ISettings for Settings {
         self.pitch_table = value;
     }
 
-    fn override_rounding_initial(&self) -> bool {
-        self.override_rounding_initial
+    fn override_rounding_initial(&self) -> OverrideRoundingInitial {
+        OverrideRoundingInitial::from_u8(self.override_rounding_initial)
     }
 
-    fn set_override_rounding_initial(&mut self, value: bool) {
-        self.override_rounding_initial = value;
+    fn set_override_rounding_initial(&mut self, value: OverrideRoundingInitial) {
+        self.override_rounding_initial = value as u8;
     }
 
     fn override_rounding_rate(&self) -> bool {

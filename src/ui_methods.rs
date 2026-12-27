@@ -9,8 +9,8 @@ use simonor::{DeviceType};
 use app_info::APP_TITLE;
 use crate::{
     CenteredDialog, ComboBoxItem, ComboBoxModel, FormattedTuningParams,
-    IUiMethods, MainWindow, MessageType, NewVersionCallbacks, NewVersionWindow, SlintMessageType,
-    UiDeviceStrategy,
+    IUiMethods, MainWindow, MessageType, NewVersionCallbacks, NewVersionWindow,
+    OverrideRoundingInitial, SlintMessageType, UiDeviceStrategy,
 };
 
 /// This struct contains the methods called by `Presenter` to make changes to the UI.
@@ -305,9 +305,9 @@ impl IUiMethods for UiMethods {
         });
     }
 
-    fn set_override_rounding_initial(&self, value: bool) {
+    fn set_selected_override_rounding_initial(&self, value: OverrideRoundingInitial) {
         self.with_main_window(move |main_window| {
-            main_window.set_override_rounding_initial(value);
+            main_window.set_selected_override_rounding_initial_index(value as i32);
         });
     }
 

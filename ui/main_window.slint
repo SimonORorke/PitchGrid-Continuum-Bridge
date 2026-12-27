@@ -48,14 +48,15 @@ export component MainWindow inherits MagicWindow {
     in property skew <=> skew_value.text;
     in property mode_offset <=> mode_offset_value.text;
     in property mos <=> mos_value.text;
-    in property <bool> override_rounding_initial;
     in property <bool> override_rounding_rate;
     in property <bool> root_freq_overridden;
     in property <int> rounding_rate;
     in property <int> root_freq_override_index;
+    in property <int> selected_override_rounding_initial_index;
     in property <int> selected_osc_listening_port_index;
     in property <int> selected_pitch_table_index;
     in property steps <=> steps_value.text;
+    in property override_rounding_initial_model <=> override_rounding_initial_combo.model;
     in property root_notes_model <=> root_notes_combo.model;
     in property osc_listening_ports_model <=> osc_listening_ports_combo.model;
     in property pitch_tables_model <=> pitch_tables_combo.model;
@@ -64,13 +65,13 @@ export component MainWindow inherits MagicWindow {
     callback check_for_updates();
     callback connect_device(device_type: SlintDeviceType);
     callback refresh_devices(device_type: SlintDeviceType);
-    callback override_rounding_initial_changed(override_rounding_initial: bool);
     callback override_rounding_rate_changed(override_rounding_rate: bool);
     callback open_documentation();
     callback show_about_window();
     callback rounding_rate_changed(rounding_rate: int);
     callback selected_root_note_changed(index: int);
     callback selected_osc_listening_port_changed(index: int);
+    callback selected_override_rounding_initial_changed(index: int);
     callback selected_pitch_table_changed(index: int);
 
     public function show_message(message: string, message_type: SlintMessageType) {
@@ -225,15 +226,25 @@ export component MainWindow inherits MagicWindow {
                     vertical_alignment: center;
                 }
             }
-            override_rounding_initial_layout := VerticalLayout {
+            override_rounding_initial_layout := HorizontalLayout {
                 padding_top: 5px;
-                override_rounding_initial_switch := Switch {
-                    text: "Initial";
-                    checked: root.override_rounding_initial;
-                    toggled => {
-                        root.override_rounding_initial_changed(self.checked);
-                    }
+                VerticalBox {
                     height: Globals.control_height;
+                    padding-top: 5px;
+                    MagicText {
+                        text: "Initial";
+                        vertical_alignment: center;
+                    }
+                }
+                VerticalLayout {
+                    override_rounding_initial_combo := ComboBox {
+                        current_index: root.selected_override_rounding_initial_index;
+                        changed current_index => {
+                            root.selected_override_rounding_initial_changed(self.current_index);
+                        }
+                        height: Globals.control_height;
+                        width: 195px;
+                    }
                 }
             }
             rounding_rate_options_layout := HorizontalLayout {

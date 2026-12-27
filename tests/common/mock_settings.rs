@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::sync::{LazyLock, Mutex, MutexGuard};
-use pitchgrid_continuum::ISettings;
 use simonor::{DesktopSettings, MidiDesktopSettings, PathFinder};
+use pitchgrid_continuum::{ISettings, OverrideRoundingInitial};
 
 pub fn mock_settings() -> MutexGuard<'static, MockSettings> {
     MOCK_SETTINGS.lock().unwrap_or_else(|e| e.into_inner())
@@ -20,7 +20,7 @@ pub struct MockSettings {
     pub midi_output_device: String,
     pub osc_listening_port: u16,
     pub pitch_table: u8,
-    pub override_rounding_initial: bool,
+    pub override_rounding_initial: OverrideRoundingInitial,
     pub override_rounding_rate: bool,
     pub root_freq_override_index: u8,
     pub rounding_rate: u8,
@@ -40,7 +40,7 @@ impl MockSettings {
             midi_output_device: String::new(),
             osc_listening_port: 0,
             pitch_table: 0,
-            override_rounding_initial: true,
+            override_rounding_initial: OverrideRoundingInitial::default(),
             override_rounding_rate: true,
             root_freq_override_index: 0,
             rounding_rate: 127,
@@ -159,12 +159,14 @@ impl ISettings for MockSettings {
         MOCK_SETTINGS.lock().unwrap_or_else(|e| e.into_inner()).pitch_table = value;
     }
 
-    fn override_rounding_initial(&self) -> bool {
-        MOCK_SETTINGS.lock().unwrap_or_else(|e| e.into_inner()).override_rounding_initial
+    fn override_rounding_initial(&self) -> usize {
+        MOCK_SETTINGS.lock().unwrap_or_else(|e|
+            e.into_inner()).override_rounding_initial as usize
     }
 
-    fn set_override_rounding_initial(&mut self, value: bool) {
-        MOCK_SETTINGS.lock().unwrap_or_else(|e| e.into_inner()).override_rounding_initial = value;
+    fn set_override_rounding_initial(&mut self, value: OverrideRoundingInitial) {
+        MOCK_SETTINGS.lock().unwrap_or_else(|e|
+            e.into_inner()).override_rounding_initial = value;
     }
 
     fn override_rounding_rate(&self) -> bool {
