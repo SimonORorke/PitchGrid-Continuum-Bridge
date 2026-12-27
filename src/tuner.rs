@@ -7,16 +7,18 @@ use crate::{ContinuumMidiBatch, FormattedTuningParams, TuningParams, TuningUpdat
 
 #[derive(Clone, PartialEq)]
 pub enum OverrideRoundingInitial {
-   Off,
+    No,
+    Off,
     OffUnlessDefaultOn,
-   On
+    On
 }
 
 impl OverrideRoundingInitial {
     pub fn from_i32(number: i32) -> Self {
         match number {
-            0 => OverrideRoundingInitial::Off,
-            1 => OverrideRoundingInitial::OffUnlessDefaultOn,
+            0 => OverrideRoundingInitial::No,
+            1 => OverrideRoundingInitial::Off,
+            2 => OverrideRoundingInitial::OffUnlessDefaultOn,
             _ => OverrideRoundingInitial::On
         }
     }
@@ -28,17 +30,19 @@ impl OverrideRoundingInitial {
     pub fn default() -> Self { OverrideRoundingInitial::On }
 
     pub fn descriptions() -> Vec<String> {
-        vec![OverrideRoundingInitial::Off.description(),
+        vec![OverrideRoundingInitial::No.description(),
+            OverrideRoundingInitial::Off.description(),
             OverrideRoundingInitial::OffUnlessDefaultOn.description(),
             OverrideRoundingInitial::On.description()]
     }
 
     pub fn description(&self) -> String {
-      match self {
-         OverrideRoundingInitial::Off => "Off".into(),
-         OverrideRoundingInitial::OffUnlessDefaultOn => "Off unless default on".into(),
-         OverrideRoundingInitial::On => "On".into()
-      }
+        match self {
+             OverrideRoundingInitial::No => "No".into(),
+             OverrideRoundingInitial::Off => "Off".into(),
+             OverrideRoundingInitial::OffUnlessDefaultOn => "Off unless default on".into(),
+             OverrideRoundingInitial::On => "On".into(),
+        }
    }
 }
 
@@ -396,16 +400,28 @@ impl Tuner {
     /// the instrument.
     fn generate_rounding_params(&self) {
         let mut midi_batch = self.midi_batch.lock().unwrap();
-        let override_rounding_initial =OverrideRoundingInitial::from_u8(
+        let override_rounding_initial = OverrideRoundingInitial::from_u8(
             self.override_rounding_initial.load(Ordering::Relaxed));
         // TODO: OverrideRoundingInitial::OffUnlessDefault
-        if override_rounding_initial == OverrideRoundingInitial::On {
-            // Turn on Rounding Initial
-            debug!("send_rounding_params: Sending Rounding Initial");
-            if midi_batch.print_messages_on_adding {
-                println!("Sending Rounding Initial");
+        match override_rounding_initial {
+            OverrideRoundingInitial::No => {}
+            OverrideRoundingInitial::Off => {
+                // Turn off Rounding Initial
+                debug!("generate_rounding_params: Sending Rounding Initial Off");
+                if midi_batch.print_messages_on_adding {
+                    println!("Sending Rounding Initial Off");
+                }
+                midi_batch.add_control_change(1, 28, 0); // RndIni
             }
-            midi_batch.add_control_change(1, 28, 127); // RndIni
+            OverrideRoundingInitial::OffUnlessDefaultOn => {}
+            OverrideRoundingInitial::On => {
+                // Turn on Rounding Initial
+                debug!("generate_rounding_params: Sending Rounding Initial On");
+                if midi_batch.print_messages_on_adding {
+                    println!("Sending Rounding Initial On");
+                }
+                midi_batch.add_control_change(1, 28, 127); // RndIni
+            }
         }
         if self.override_rounding_rate.load(Ordering::Relaxed) {
             // Rounding Mode Normal
