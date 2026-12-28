@@ -11,7 +11,7 @@ pub trait ContinuumProtocolListener: Send + Sync {
     fn on_devices_connected_changed(&self);
     fn on_receiving_data_started(&self);
     fn on_receiving_data_stopped(&self);
-    fn on_rounding_init_received(&self, rounding_init: bool);
+    // fn on_rounding_init_received(&self, rounding_init: bool);
     fn on_tuning_updated(&self);
     fn on_updating_tuning(&self);
 }

@@ -476,10 +476,10 @@ impl Presenter {
         }
     }
 
-    fn on_rounding_init_received(&mut self, rounding_init: bool) {
-        debug!("on_rounding_init_received: rounding_init = {}", rounding_init);
-        self.tuner.set_default_rounding_init(rounding_init);
-    }
+    // fn on_rounding_init_received(&mut self, rounding_init: bool) {
+    //     debug!("on_rounding_init_received: rounding_init = {}", rounding_init);
+    //     self.tuner.set_default_rounding_init(rounding_init);
+    // }
 
     fn on_tuning_updated(&mut self) {
         debug!("on_tuning_updated");
@@ -543,7 +543,7 @@ simonor::impl_mutex_listener!(ContinuumProtocolListener for Presenter {
     fn on_devices_connected_changed(&self);
     fn on_receiving_data_started(&self);
     fn on_receiving_data_stopped(&self);
-    fn on_rounding_init_received(&self, rounding_init: bool);
+    // fn on_rounding_init_received(&self, rounding_init: bool);
     fn on_tuning_updated(&self);
     fn on_updating_tuning(&self);
 });
