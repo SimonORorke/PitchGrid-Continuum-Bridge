@@ -5,7 +5,7 @@ use log::{debug, trace};
 use simonor::{SharedMidiSender};
 use crate::{ContinuumMidiBatch, FormattedTuningParams, TuningParams, TuningUpdateSignaller};
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum OverrideRoundingInit {
     No,
     Off,

@@ -5,7 +5,7 @@ use googletest::assert_that;
 use googletest::matchers::{eq, gt};
 use simonor::SharedMidiSender;
 use simonor::testing::{mock_midi_sender, MockMidiSender};
-use pitchgrid_continuum::Tuner;
+use pitchgrid_continuum::{OverrideRoundingInit, Tuner};
 use common::mock_continuum_protocol::MockContinuumProtocol;
 use common::test_tunings::TestTunings;
 
@@ -17,7 +17,7 @@ static TEST_MUTEX: Mutex<()> = Mutex::new(());
 fn on_tuning_received() {
     let _guard = test_mutex_guard();
     let tuner = create_tuner();
-    tuner.set_override_rounding_init(true);
+    tuner.set_override_rounding_init(OverrideRoundingInit::On);
     tuner.set_override_rounding_rate(true);
     tuner.set_rounding_rate(MAX_ROUNDING_RATE);
     tuner.on_tuning_received(TestTunings::params_31_19());
@@ -101,7 +101,7 @@ fn remove_data() {
 fn send_current_preset_update() {
     let _guard = test_mutex_guard();
     let tuner = create_tuner();
-    tuner.set_override_rounding_init(true);
+    tuner.set_override_rounding_init(OverrideRoundingInit::On);
     tuner.set_override_rounding_rate(true);
     tuner.set_rounding_rate(MAX_ROUNDING_RATE);
     tuner.on_tuning_received(TestTunings::params_31_19());
@@ -121,7 +121,7 @@ fn send_current_preset_update() {
 fn send_current_preset_update_no_tuning_data() {
     let _guard = test_mutex_guard();
     let tuner = create_tuner();
-    tuner.set_override_rounding_init(true);
+    tuner.set_override_rounding_init(OverrideRoundingInit::On);
     tuner.set_override_rounding_rate(true);
     tuner.set_rounding_rate(MAX_ROUNDING_RATE);
     tuner.on_tuning_received(TestTunings::params_31_19());

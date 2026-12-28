@@ -159,9 +159,9 @@ impl ISettings for MockSettings {
         MOCK_SETTINGS.lock().unwrap_or_else(|e| e.into_inner()).pitch_table = value;
     }
 
-    fn override_rounding_init(&self) -> usize {
+    fn override_rounding_init(&self) -> OverrideRoundingInit {
         MOCK_SETTINGS.lock().unwrap_or_else(|e|
-            e.into_inner()).override_rounding_init as usize
+            e.into_inner()).override_rounding_init.clone()
     }
 
     fn set_override_rounding_init(&mut self, value: OverrideRoundingInit) {

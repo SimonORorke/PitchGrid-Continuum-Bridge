@@ -31,7 +31,8 @@ use pitchgrid_continuum::presentation::{
 };
 use pitchgrid_continuum::{
     ISettings, MainWindow, MessageType, NewVersionCallbacks, NewVersionCallbacksWrapper,
-    NewVersionWindow, Osc, Presenter, Tuner, UiInputStrategy, UiMethods, UiOutputStrategy,
+    NewVersionWindow, Osc, OverrideRoundingInit, Presenter, Tuner, UiInputStrategy,
+    UiMethods, UiOutputStrategy,
 };
 
 #[googletest::gtest]
@@ -40,7 +41,7 @@ fn init_from_settings() {
     debug!("init_from_settings");
     const LISTENING_PORT: u16 = 34563;
     const PITCH_TABLE: u8 = 81;
-    const OVERRIDE_ROUNDING_INITIAL: bool = false; // as the default is true
+    const OVERRIDE_ROUNDING_INITIAL: OverrideRoundingInit = OverrideRoundingInit::No; // as the default is On
     const OVERRIDE_ROUNDING_RATE: bool = false; // as the default is true
     const ROOT_FREQ_OVERRIDE_INDEX: usize = 1;
     const ROUNDING_RATE: u8 = 100;
@@ -102,7 +103,7 @@ fn init_no_settings() {
         some(eq(Osc::listening_port_index())));
     assert_that!(Tuner::pitch_table(), eq(Tuner::default_pitch_table()));
     assert_that!(mock_ui_methods().pitch_table_index, some(eq(0)));
-    assert_that!(mock_ui_methods().override_rounding_init, some(eq(true)));
+    assert_that!(mock_ui_methods().override_rounding_init, some(eq(OverrideRoundingInit::On)));
     assert_that!(mock_ui_methods().override_rounding_rate, some(eq(true)));
     assert_that!(mock_ui_methods().root_freq_override_index, some(eq(0)));
     assert_that!(mock_ui_methods().rounding_rate, some(eq(127)));
@@ -690,10 +691,10 @@ fn set_root_freq_override() {
 fn set_override_rounding_init() {
     let _guard = test_mutex_guard();
     debug!("set_override_rounding_init");
-    const OVERRIDE_ROUNDING_INITIAL: bool = false; // as the default is true
+    const OVERRIDE_ROUNDING_INITIAL: OverrideRoundingInit = OverrideRoundingInit::No; // as the default is On
     let presenter = create_presenter(MockSettings::new(), true);
     presenter.lock().unwrap().init(&presenter);
-    assert_that!(mock_settings().override_rounding_init, eq(true));
+    assert_that!(mock_settings().override_rounding_init, eq(OverrideRoundingInit::On));
     presenter.lock().unwrap().set_override_rounding_init(OVERRIDE_ROUNDING_INITIAL);
     assert_that!(mock_settings().override_rounding_init, eq(OVERRIDE_ROUNDING_INITIAL));
 }

@@ -4,7 +4,7 @@ use googletest::assert_that;
 use googletest::matchers::{eq, ok};
 use simonor::{DesktopSettings, MidiDesktopSettings};
 use simonor::testing::TempPathFinder;
-use pitchgrid_continuum::{ISettings, Settings};
+use pitchgrid_continuum::{ISettings, OverrideRoundingInit, Settings};
 
 #[googletest::gtest]
 fn persist() {
@@ -17,7 +17,7 @@ fn persist() {
     const OSC_LISTENING_PORT: u16 = 34563;
     const PITCH_TABLE: u8 = 81;
     const ROOT_FREQ_OVERRIDE_INDEX: usize = 1;
-    const OVERRIDE_ROUNDING_INITIAL: bool = false; // as the default is true
+    const OVERRIDE_ROUNDING_INITIAL: OverrideRoundingInit = OverrideRoundingInit::No; // as the default is On
     const OVERRIDE_ROUNDING_RATE: bool = false; // as the default is true
     const ROUNDING_RATE: u8 = 100;
     let mut settings = Settings::new();
