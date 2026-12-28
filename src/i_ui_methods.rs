@@ -1,6 +1,6 @@
 ﻿use std::sync::{Arc, Mutex};
 use crate::{FormattedTuningParams, MessageType, NewVersionCallbacks,
-            OverrideRoundingInit, UiDeviceStrategy};
+            OverrideInitRounding, UiDeviceStrategy};
 
 /// A trait that defines the interface for methods called by `Presenter`
 /// to make changes to the UI.
@@ -42,7 +42,7 @@ pub trait IUiMethods: Send + Sync {
     fn show_pitchgrid_status(&self, status: &str, msg_type: MessageType);
     fn show_tuning(&self, tuning: FormattedTuningParams, is_root_freq_overridden: bool);
     fn set_main_window_position(&self, x: i32, y: i32);
-    fn set_override_rounding_init(&self, value: OverrideRoundingInit);
+    fn set_override_init_rounding(&self, value: OverrideInitRounding);
     fn set_override_rounding_rate(&self, value: bool);
     fn set_root_freq_override_index(&self, index: usize);
     fn set_rounding_rate(&self, rate: u8);

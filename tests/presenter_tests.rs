@@ -31,7 +31,7 @@ use pitchgrid_continuum::presentation::{
 };
 use pitchgrid_continuum::{
     ISettings, MainWindow, MessageType, NewVersionCallbacks, NewVersionCallbacksWrapper,
-    NewVersionWindow, Osc, OverrideRoundingInit, Presenter, Tuner, UiInputStrategy,
+    NewVersionWindow, Osc, OverrideInitRounding, Presenter, Tuner, UiInputStrategy,
     UiMethods, UiOutputStrategy,
 };
 
@@ -41,7 +41,7 @@ fn init_from_settings() {
     debug!("init_from_settings");
     const LISTENING_PORT: u16 = 34563;
     const PITCH_TABLE: u8 = 81;
-    const OVERRIDE_ROUNDING_INITIAL: OverrideRoundingInit = OverrideRoundingInit::No; // as the default is On
+    const OVERRIDE_ROUNDING_INITIAL: OverrideInitRounding = OverrideInitRounding::No; // as the default is On
     const OVERRIDE_ROUNDING_RATE: bool = false; // as the default is true
     const ROOT_FREQ_OVERRIDE_INDEX: usize = 1;
     const ROUNDING_RATE: u8 = 100;
@@ -49,7 +49,7 @@ fn init_from_settings() {
     settings.set_osc_listening_port(LISTENING_PORT);
     settings.set_pitch_table(PITCH_TABLE);
     settings.set_root_freq_override_index(ROOT_FREQ_OVERRIDE_INDEX);
-    settings.set_override_rounding_init(OVERRIDE_ROUNDING_INITIAL);
+    settings.set_override_init_rounding(OVERRIDE_ROUNDING_INITIAL);
     settings.set_override_rounding_rate(OVERRIDE_ROUNDING_RATE);
     settings.set_rounding_rate(ROUNDING_RATE);
     let presenter = create_presenter(settings, true);
@@ -103,7 +103,7 @@ fn init_no_settings() {
         some(eq(Osc::listening_port_index())));
     assert_that!(Tuner::pitch_table(), eq(Tuner::default_pitch_table()));
     assert_that!(mock_ui_methods().pitch_table_index, some(eq(0)));
-    assert_that!(mock_ui_methods().override_rounding_init, some(eq(OverrideRoundingInit::On)));
+    assert_that!(mock_ui_methods().override_init_rounding, some(eq(OverrideInitRounding::On)));
     assert_that!(mock_ui_methods().override_rounding_rate, some(eq(true)));
     assert_that!(mock_ui_methods().root_freq_override_index, some(eq(0)));
     assert_that!(mock_ui_methods().rounding_rate, some(eq(127)));
@@ -688,15 +688,15 @@ fn set_root_freq_override() {
 }
 
 #[googletest::gtest]
-fn set_override_rounding_init() {
+fn set_override_init_rounding() {
     let _guard = test_mutex_guard();
-    debug!("set_override_rounding_init");
-    const OVERRIDE_ROUNDING_INITIAL: OverrideRoundingInit = OverrideRoundingInit::No; // as the default is On
+    debug!("set_override_init_rounding");
+    const OVERRIDE_ROUNDING_INITIAL: OverrideInitRounding = OverrideInitRounding::No; // as the default is On
     let presenter = create_presenter(MockSettings::new(), true);
     presenter.lock().unwrap().init(&presenter);
-    assert_that!(mock_settings().override_rounding_init, eq(OverrideRoundingInit::On));
-    presenter.lock().unwrap().set_override_rounding_init(OVERRIDE_ROUNDING_INITIAL);
-    assert_that!(mock_settings().override_rounding_init, eq(OVERRIDE_ROUNDING_INITIAL));
+    assert_that!(mock_settings().override_init_rounding, eq(OverrideInitRounding::On));
+    presenter.lock().unwrap().set_override_init_rounding(OVERRIDE_ROUNDING_INITIAL);
+    assert_that!(mock_settings().override_init_rounding, eq(OVERRIDE_ROUNDING_INITIAL));
 }
 
 #[googletest::gtest]

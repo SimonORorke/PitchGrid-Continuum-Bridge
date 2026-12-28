@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 use log::{debug, trace};
 use crate::{FormattedTuningParams, IUiMethods, MessageType, NewVersionCallbacks,
-            OverrideRoundingInit, UiDeviceStrategy};
+            OverrideInitRounding, UiDeviceStrategy};
 
 /// The view-facing facade the `Presenter` speaks through.
 ///
@@ -57,8 +57,8 @@ impl Presentation {
         self.ui_methods.set_pitch_table_index(index);
     }
 
-    pub(crate) fn set_override_rounding_init(&self, value: OverrideRoundingInit) {
-        self.ui_methods.set_override_rounding_init(value);
+    pub(crate) fn set_override_init_rounding(&self, value: OverrideInitRounding) {
+        self.ui_methods.set_override_init_rounding(value);
     }
 
     pub(crate) fn set_override_rounding_rate(&self, value: bool) {

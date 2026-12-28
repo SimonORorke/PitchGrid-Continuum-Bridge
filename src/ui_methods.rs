@@ -10,7 +10,7 @@ use app_info::APP_TITLE;
 use crate::{
     CenteredDialog, ComboBoxItem, ComboBoxModel, FormattedTuningParams,
     IUiMethods, MainWindow, MessageType, NewVersionCallbacks, NewVersionWindow,
-    OverrideRoundingInit, SlintMessageType, UiDeviceStrategy,
+    OverrideInitRounding, SlintMessageType, UiDeviceStrategy,
 };
 
 /// This struct contains the methods called by `Presenter` to make changes to the UI.
@@ -305,9 +305,9 @@ impl IUiMethods for UiMethods {
         });
     }
 
-    fn set_override_rounding_init(&self, value: OverrideRoundingInit) {
+    fn set_override_init_rounding(&self, value: OverrideInitRounding) {
         self.with_main_window(move |main_window| {
-            main_window.set_override_rounding_init_index(value as i32);
+            main_window.set_override_init_rounding_index(value as i32);
         });
     }
 

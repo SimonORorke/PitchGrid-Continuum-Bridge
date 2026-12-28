@@ -1,7 +1,7 @@
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard};
 use pitchgrid_continuum::{
     FormattedTuningParams, IUiMethods, MessageType, NewVersionCallbacks,
-    OverrideRoundingInit, UiDeviceStrategy,
+    OverrideInitRounding, UiDeviceStrategy,
 };
 
 pub fn mock_ui_methods() -> MutexGuard<'static, MockUiMethods> {
@@ -50,7 +50,7 @@ pub struct MockUiMethods {
     pub main_window_position_x: Option<i32>,
     pub main_window_position_y: Option<i32>,
 
-    pub override_rounding_init: Option<OverrideRoundingInit>,
+    pub override_init_rounding: Option<OverrideInitRounding>,
     pub override_rounding_rate: Option<bool>,
     pub rounding_rate: Option<u8>,
     pub root_freq_override_index: Option<usize>,
@@ -98,7 +98,7 @@ impl MockUiMethods {
 
             main_window_position_x: None,
             main_window_position_y: None,
-            override_rounding_init: None,
+            override_init_rounding: None,
             override_rounding_rate: None,
             rounding_rate: None,
             root_freq_override_index: None,
@@ -193,9 +193,9 @@ impl IUiMethods for MockUiMethods {
         state.main_window_position_y = Some(y);
     }
 
-    fn set_override_rounding_init(&self, value: OverrideRoundingInit) {
+    fn set_override_init_rounding(&self, value: OverrideInitRounding) {
         MOCK_UI_METHODS.lock().unwrap_or_else(|e| e.into_inner())
-            .override_rounding_init = Some(value);
+            .override_init_rounding = Some(value);
     }
 
     fn set_override_rounding_rate(&self, value: bool) {

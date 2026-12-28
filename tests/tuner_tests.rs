@@ -5,7 +5,7 @@ use googletest::assert_that;
 use googletest::matchers::{eq, gt};
 use simonor::SharedMidiSender;
 use simonor::testing::{mock_midi_sender, MockMidiSender};
-use pitchgrid_continuum::{OverrideRoundingInit, Tuner};
+use pitchgrid_continuum::{OverrideInitRounding, Tuner};
 use common::mock_continuum_protocol::MockContinuumProtocol;
 use common::test_tunings::TestTunings;
 
@@ -17,13 +17,13 @@ static TEST_MUTEX: Mutex<()> = Mutex::new(());
 fn on_tuning_received() {
     let _guard = test_mutex_guard();
     let tuner = create_tuner();
-    tuner.set_override_rounding_init(OverrideRoundingInit::On);
-    tuner.set_override_rounding_rate(true);
-    tuner.set_rounding_rate(MAX_ROUNDING_RATE);
+    tuner.set_override_init_rounding(OverrideInitRounding::On, false);
+    tuner.set_override_rounding_rate(true, false);
+    tuner.set_rounding_rate(MAX_ROUNDING_RATE, false);
     tuner.on_tuning_received(TestTunings::params_31_19());
     assert_that!(tuner.is_root_freq_overridden(), eq(false));
     // tuning start, key params 128 * 6, tuning end,
-    // Rounding Initial, Rounding Override, Rounding Rate, active pitch table
+    // Initial Rounding, Rounding Override, Rounding Rate, active pitch table
     assert_that!(mock_midi_sender().control_change_count, eq(774));
     // Active pitch table
     assert_that!(mock_midi_sender().control_change_channel, eq(16));
@@ -101,9 +101,9 @@ fn remove_data() {
 fn send_current_preset_update() {
     let _guard = test_mutex_guard();
     let tuner = create_tuner();
-    tuner.set_override_rounding_init(OverrideRoundingInit::On);
-    tuner.set_override_rounding_rate(true);
-    tuner.set_rounding_rate(MAX_ROUNDING_RATE);
+    tuner.set_override_init_rounding(OverrideInitRounding::On, false);
+    tuner.set_override_rounding_rate(true, false);
+    tuner.set_rounding_rate(MAX_ROUNDING_RATE, false);
     tuner.on_tuning_received(TestTunings::params_31_19());
     let first_time_sent_control_change_count = mock_midi_sender().control_change_count;
     assert_that!(tuner.send_current_preset_update(), eq(true));
@@ -121,9 +121,9 @@ fn send_current_preset_update() {
 fn send_current_preset_update_no_tuning_data() {
     let _guard = test_mutex_guard();
     let tuner = create_tuner();
-    tuner.set_override_rounding_init(OverrideRoundingInit::On);
-    tuner.set_override_rounding_rate(true);
-    tuner.set_rounding_rate(MAX_ROUNDING_RATE);
+    tuner.set_override_init_rounding(OverrideInitRounding::On, false);
+    tuner.set_override_rounding_rate(true, false);
+    tuner.set_rounding_rate(MAX_ROUNDING_RATE, false);
     tuner.on_tuning_received(TestTunings::params_31_19());
     tuner.remove_data();
     assert_that!(tuner.send_current_preset_update(), eq(false));

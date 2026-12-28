@@ -8,7 +8,7 @@ use simonor::{
 use app_info::{APP_TITLE, RELEASES_LINK, VERSION};
 use crate::{
     ContinuumProtocol, ContinuumProtocolListener, ContinuumProtocolReceiver, IContinuumProtocol,
-    IOsc, ISettings, IUiMethods, Osc, OscCallbacks, OverrideRoundingInit,
+    IOsc, ISettings, IUiMethods, Osc, OscCallbacks, OverrideInitRounding,
     Presentation, Settings, Tuner, TuningParams,
     TuningUpdateWatchdog, UiDeviceStrategy, UiInputStrategy, UiOutputStrategy,
 };
@@ -132,7 +132,7 @@ impl Presenter {
         let pitch_table: u8;
         let input_device_name: String;
         let output_device_name: String;
-        let override_rounding_init: OverrideRoundingInit;
+        let override_init_rounding: OverrideInitRounding;
         let override_rounding_rate: bool;
         let root_freq_override_index: usize;
         let rounding_rate: u8;
@@ -159,7 +159,7 @@ impl Presenter {
                         Tuner::default_pitch_table()
                     }
                 };
-                override_rounding_init = self.settings.override_rounding_init();
+                override_init_rounding = self.settings.override_init_rounding();
                 override_rounding_rate = self.settings.override_rounding_rate();
                 root_freq_override_index = self.settings.root_freq_override_index() as usize;
                 rounding_rate = self.settings.rounding_rate();
@@ -200,11 +200,11 @@ impl Presenter {
         trace!("init: Configuring tuner");
         self.tuner.init(pitch_table);
         self.presentation.set_pitch_table_index(self.tuner.pitch_table_index());
-        self.tuner.set_override_rounding_init(override_rounding_init.clone());
-        self.tuner.set_override_rounding_rate(override_rounding_rate);
+        self.tuner.set_override_init_rounding(override_init_rounding.clone(), false);
+        self.tuner.set_override_rounding_rate(override_rounding_rate, false);
         self.tuner.set_root_freq_override_note_no(root_freq_override_index, false);
-        self.tuner.set_rounding_rate(rounding_rate);
-        self.presentation.set_override_rounding_init(override_rounding_init);
+        self.tuner.set_rounding_rate(rounding_rate, false);
+        self.presentation.set_override_init_rounding(override_init_rounding);
         self.presentation.set_override_rounding_rate(override_rounding_rate);
         self.presentation.set_root_freq_override_index(root_freq_override_index);
         self.presentation.set_rounding_rate(rounding_rate);
@@ -369,9 +369,7 @@ impl Presenter {
     /// Sets the root frequency override and sends it to the instrument,
     /// if the instrument and PitchGrid are both connected.
     pub fn set_root_freq_override(&mut self, index: usize) {
-        let send_tuning = self.midi_manager.lock().unwrap().is_connected_and_receiving()
-            && self.continuum_protocol.has_downloaded_init_data()
-            && self.osc.is_pitchgrid_connected();
+        let send_tuning = self.can_send_to_instrument();
         if send_tuning {
             self.presentation.updating_root_freq_override();
         }
@@ -379,18 +377,18 @@ impl Presenter {
         self.settings.set_root_freq_override_index(index);
     }
 
-    pub fn set_override_rounding_init(&mut self, value: OverrideRoundingInit) {
-        self.tuner.set_override_rounding_init(value.clone());
-        self.settings.set_override_rounding_init(value);
+    pub fn set_override_init_rounding(&mut self, value: OverrideInitRounding) {
+        self.tuner.set_override_init_rounding(value.clone(), self.can_send_to_instrument());
+        self.settings.set_override_init_rounding(value);
     }
 
     pub fn set_override_rounding_rate(&mut self, value: bool) {
-        self.tuner.set_override_rounding_rate(value);
+        self.tuner.set_override_rounding_rate(value, self.can_send_to_instrument());
         self.settings.set_override_rounding_rate(value);
     }
 
     pub fn set_rounding_rate(&mut self, rate: u8) {
-        self.tuner.set_rounding_rate(rate);
+        self.tuner.set_rounding_rate(rate, self.can_send_to_instrument());
         self.settings.set_rounding_rate(rate);
     }
 
@@ -404,6 +402,12 @@ impl Presenter {
         let pitch_table = Tuner::pitch_tables()[index];
         self.tuner.set_pitch_table(pitch_table);
         self.settings.set_pitch_table(pitch_table);
+    }
+
+    fn can_send_to_instrument(&self) -> bool {
+        self.midi_manager.lock().unwrap().is_connected_and_receiving()
+            && self.continuum_protocol.has_downloaded_init_data()
+            && self.osc.is_pitchgrid_connected()
     }
 
     fn on_data_download_completed(&mut self) {

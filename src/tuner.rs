@@ -6,22 +6,22 @@ use simonor::{SharedMidiSender};
 use crate::{ContinuumMidiBatch, FormattedTuningParams, TuningParams, TuningUpdateSignaller};
 
 #[derive(Clone, Debug, PartialEq)]
-pub enum OverrideRoundingInit {
+pub enum OverrideInitRounding {
     No,
     Off,
-    // Cannot do, at present. We only get rounding init indicated as false.
+    // Cannot do, at present. We only get initial rounding indicated as false.
     // Would probably need to request the current preset's details.
     // For now at least, that does not seem worth it.
     // OffUnlessDefaultOn,
     On
 }
 
-impl OverrideRoundingInit {
+impl OverrideInitRounding {
     pub fn from_i32(number: i32) -> Self {
         match number {
-            0 => OverrideRoundingInit::No,
-            1 => OverrideRoundingInit::Off,
-            _ => OverrideRoundingInit::On
+            0 => OverrideInitRounding::No,
+            1 => OverrideInitRounding::Off,
+            _ => OverrideInitRounding::On
         }
     }
     
@@ -29,19 +29,19 @@ impl OverrideRoundingInit {
         Self::from_i32(number as i32)
     }
 
-    pub fn default() -> Self { OverrideRoundingInit::On }
+    pub fn default() -> Self { OverrideInitRounding::On }
 
     pub fn descriptions() -> Vec<String> {
-        vec![OverrideRoundingInit::No.description(),
-             OverrideRoundingInit::Off.description(),
-             OverrideRoundingInit::On.description()]
+        vec![OverrideInitRounding::No.description(),
+             OverrideInitRounding::Off.description(),
+             OverrideInitRounding::On.description()]
     }
 
     pub fn description(&self) -> String {
         match self {
-             OverrideRoundingInit::No => "No".into(),
-             OverrideRoundingInit::Off => "Off".into(),
-             OverrideRoundingInit::On => "On".into(),
+             OverrideInitRounding::No => "No".into(),
+             OverrideInitRounding::Off => "Off".into(),
+             OverrideInitRounding::On => "On".into(),
         }
    }
 }
@@ -50,7 +50,7 @@ impl OverrideRoundingInit {
 pub struct Tuner {
     is_already_updating: AtomicBool,
     is_another_update_pending: AtomicBool,
-    override_rounding_init: AtomicU8,
+    override_init_rounding: AtomicU8,
     override_rounding_rate: AtomicBool,
     print_csv: AtomicBool,
     rounding_rate: AtomicU8,
@@ -69,7 +69,7 @@ impl Tuner {
         Self {
             is_already_updating: AtomicBool::new(false),
             is_another_update_pending: AtomicBool::new(false),
-            override_rounding_init: AtomicU8::new(OverrideRoundingInit::default() as u8),
+            override_init_rounding: AtomicU8::new(OverrideInitRounding::default() as u8),
             override_rounding_rate: AtomicBool::new(false),
             print_csv: AtomicBool::new(false),
             // print_csv: AtomicBool::new(true),
@@ -168,19 +168,32 @@ impl Tuner {
         }
     }
 
-    /// Sets whether initial rounding is to be overridden the next time tuning is sent.
-    pub fn set_override_rounding_init(&self, value: OverrideRoundingInit) {
-        self.override_rounding_init.store(value as u8, Ordering::Relaxed);
+    /// Sets initial rounding, sending it to the instrument if it is to be overridden.
+    pub fn set_override_init_rounding(&self, value: OverrideInitRounding,
+                                      can_send_to_instrument: bool) {
+        self.override_init_rounding.store(value.clone() as u8, Ordering::Relaxed);
+        if can_send_to_instrument && value != OverrideInitRounding::No {
+            self.send_rounding_update();
+        }
     }
 
-    /// Sets whether rounding rate is to be overridden the next time tuning is sent.
-    pub fn set_override_rounding_rate(&self, value: bool) {
+    /// Sets whether the rounding rate is to be overridden.
+    /// If true, sends the rounding rate to the instrument.
+    pub fn set_override_rounding_rate(&self, value: bool,
+                                      can_send_to_instrument: bool) {
         self.override_rounding_rate.store(value, Ordering::Relaxed);
+        if can_send_to_instrument && value {
+            self.send_rounding_update();
+        }
     }
 
-    /// Sets the rounding rate, if it is to be overridden, the next time tuning is sent.
-    pub fn set_rounding_rate(&self, rate: u8) {
+    /// Sets the rounding rate, sending it to the instrument if it is to be overridden.
+    pub fn set_rounding_rate(&self, rate: u8,
+                             can_send_to_instrument: bool) {
         self.rounding_rate.store(rate, Ordering::Relaxed);
+        if can_send_to_instrument && self.override_rounding_rate.load(Ordering::Relaxed) {
+            self.send_rounding_update();
+        }
     }
 
     pub fn set_pitch_table(&self, pitch_table: u8) {
@@ -275,7 +288,27 @@ impl Tuner {
         }
     }
 
-    /// Sends the instrument a tuning update.
+    /// Send an update to the instrument's rounding parameters.
+    fn send_rounding_update(&self) {
+        if self.is_already_updating.load(Ordering::Relaxed) {
+            // A tuning update, which includes rounding parameters, is already in progress.
+            // The simplest though not the most efficient way to ensure that the latest rounding
+            // parameters are sent to the instrument is to force another tuning update,
+            // which will include the latest rounding parameters, once the current update is complete.
+            self.is_another_update_pending.store(true, Ordering::Relaxed);
+            return;
+        }
+        // A rounding update is quick. So we should not need to indicate that an update is
+        // in progress.  In the unlikely event that another tuning or rounding update is required
+        // while this one is in progress, the later update will be locked out briefly till the
+        // MIDI batch is unlocked.
+        self.generate_rounding_params(); // Adds rounding parameter updates to the MIDI batch.
+        let mut midi_batch = self.midi_batch.lock().unwrap();
+        self.midi_sender.lock().unwrap().send_batch(
+            (*midi_batch.release_to_send()).to_owned());
+    }
+
+    /// Send the instrument a tuning update.
     ///
     /// generate: Whether a tuning table is to be generated from the tuning parameters received
     /// from PitchGrid and sent to the instrument. Set to false if the latest tuning table has
@@ -400,23 +433,23 @@ impl Tuner {
     /// the instrument.
     fn generate_rounding_params(&self) {
         let mut midi_batch = self.midi_batch.lock().unwrap();
-        let override_rounding_init = OverrideRoundingInit::from_u8(
-            self.override_rounding_init.load(Ordering::Relaxed));
-        match override_rounding_init {
-            OverrideRoundingInit::No => {}
-            OverrideRoundingInit::On => {
-                // Turn on Rounding Initial
-                debug!("generate_rounding_params: Sending Rounding Initial On");
+        let override_init_rounding = OverrideInitRounding::from_u8(
+            self.override_init_rounding.load(Ordering::Relaxed));
+        match override_init_rounding {
+            OverrideInitRounding::No => {}
+            OverrideInitRounding::On => {
+                // Turn on Initial Rounding
+                debug!("generate_rounding_params: Sending Initial Rounding On");
                 if midi_batch.print_messages_on_adding {
-                    println!("Sending Rounding Initial On");
+                    println!("Sending Initial Rounding On");
                 }
                 midi_batch.add_control_change(1, 28, 127); // RndIni
             }
-            OverrideRoundingInit::Off => {
-                // Turn off Rounding Initial
-                debug!("generate_rounding_params: Sending Rounding Initial Off");
+            OverrideInitRounding::Off => {
+                // Turn off Initial Rounding
+                debug!("generate_rounding_params: Sending Initial Rounding Off");
                 if midi_batch.print_messages_on_adding {
-                    println!("Sending Rounding Initial Off");
+                    println!("Sending Initial Rounding Off");
                 }
                 midi_batch.add_control_change(1, 28, 0); // RndIni
             }

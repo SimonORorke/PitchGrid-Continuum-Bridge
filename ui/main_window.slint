@@ -52,11 +52,11 @@ export component MainWindow inherits MagicWindow {
     in property <bool> root_freq_overridden;
     in property <int> rounding_rate;
     in property <int> root_freq_override_index;
-    in property <int> override_rounding_init_index;
+    in property <int> override_init_rounding_index;
     in property <int> osc_listening_port_index;
     in property <int> pitch_table_index;
     in property steps <=> steps_value.text;
-    in property override_rounding_init_model <=> override_rounding_init_combo.model;
+    in property override_init_rounding_model <=> override_init_rounding_combo.model;
     in property root_notes_model <=> root_notes_combo.model;
     in property osc_listening_ports_model <=> osc_listening_ports_combo.model;
     in property pitch_tables_model <=> pitch_tables_combo.model;
@@ -71,7 +71,7 @@ export component MainWindow inherits MagicWindow {
     callback rounding_rate_changed(rounding_rate: int);
     callback root_note_changed(index: int);
     callback osc_listening_port_changed(index: int);
-    callback override_rounding_init_changed(index: int);
+    callback override_init_rounding_changed(index: int);
     callback pitch_table_changed(index: int);
 
     public function show_message(message: string, message_type: SlintMessageType) {
@@ -226,7 +226,7 @@ export component MainWindow inherits MagicWindow {
                     vertical_alignment: center;
                 }
             }
-            override_rounding_init_layout := HorizontalLayout {
+            override_init_rounding_layout := HorizontalLayout {
                 padding_top: 5px;
                 VerticalBox {
                     height: Globals.control_height;
@@ -237,10 +237,10 @@ export component MainWindow inherits MagicWindow {
                     }
                 }
                 VerticalLayout {
-                    override_rounding_init_combo := ComboBox {
-                        current_index: root.override_rounding_init_index;
+                    override_init_rounding_combo := ComboBox {
+                        current_index: root.override_init_rounding_index;
                         changed current_index => {
-                            root.override_rounding_init_changed(self.current_index);
+                            root.override_init_rounding_changed(self.current_index);
                         }
                         height: Globals.control_height;
                         width: 60px;
