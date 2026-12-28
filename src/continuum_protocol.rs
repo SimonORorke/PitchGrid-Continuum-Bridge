@@ -127,6 +127,13 @@ impl ContinuumProtocol {
             match message {
                 MidiMessage::Controller { controller, value } => {
                     let channel1 = u8::from(channel) + 1; // 1-based channel number.
+                    if channel1 == 1 && controller == 28 {
+                        let rounding_init = value > 0;
+                        debug!("on_message: Rounding init = {}", rounding_init);
+                        self.listener.notify(move |listener|
+                            listener.on_rounding_init_received(rounding_init));
+                        return;
+                    }
                     if channel1 != 16 {
                         return;
                     }
