@@ -128,6 +128,7 @@ impl ContinuumProtocol {
                 MidiMessage::Controller { controller, value } => {
                     let channel1 = u8::from(channel) + 1; // 1-based channel number.
                     // Does not work. We only get rounding init indicated as false.
+                    // Would probably need to request the current preset's details.
                     // if channel1 == 1 && controller == 28 {
                     //     let rounding_init = value > 0;
                     //     debug!("on_message: Rounding init = {}", rounding_init);

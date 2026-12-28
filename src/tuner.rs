@@ -9,6 +9,9 @@ use crate::{ContinuumMidiBatch, FormattedTuningParams, TuningParams, TuningUpdat
 pub enum OverrideRoundingInit {
     No,
     Off,
+    // Cannot do, at present. We only get rounding init indicated as false.
+    // Would probably need to request the current preset's details.
+    // For now at least, that does not seem worth it.
     // OffUnlessDefaultOn,
     On
 }
@@ -18,7 +21,6 @@ impl OverrideRoundingInit {
         match number {
             0 => OverrideRoundingInit::No,
             1 => OverrideRoundingInit::Off,
-            // 2 => OverrideRoundingInit::OffUnlessDefaultOn,
             _ => OverrideRoundingInit::On
         }
     }
@@ -32,7 +34,6 @@ impl OverrideRoundingInit {
     pub fn descriptions() -> Vec<String> {
         vec![OverrideRoundingInit::No.description(),
              OverrideRoundingInit::Off.description(),
-             // OverrideRoundingInit::OffUnlessDefaultOn.description(),
              OverrideRoundingInit::On.description()]
     }
 
@@ -40,7 +41,6 @@ impl OverrideRoundingInit {
         match self {
              OverrideRoundingInit::No => "No".into(),
              OverrideRoundingInit::Off => "Off".into(),
-             // OverrideRoundingInit::OffUnlessDefaultOn => "Off unless default on".into(),
              OverrideRoundingInit::On => "On".into(),
         }
    }
@@ -50,7 +50,6 @@ impl OverrideRoundingInit {
 pub struct Tuner {
     is_already_updating: AtomicBool,
     is_another_update_pending: AtomicBool,
-    // default_rounding_init: AtomicBool,
     override_rounding_init: AtomicU8,
     override_rounding_rate: AtomicBool,
     print_csv: AtomicBool,
@@ -70,7 +69,6 @@ impl Tuner {
         Self {
             is_already_updating: AtomicBool::new(false),
             is_another_update_pending: AtomicBool::new(false),
-            // default_rounding_init: AtomicBool::new(false),
             override_rounding_init: AtomicU8::new(OverrideRoundingInit::default() as u8),
             override_rounding_rate: AtomicBool::new(false),
             print_csv: AtomicBool::new(false),
@@ -156,12 +154,6 @@ impl Tuner {
     pub fn is_root_freq_overridden(&self) -> bool {
         self.root_freq_override_note_no.load(Ordering::Relaxed) != 0
     }
-
-    // /// Sets the current preset's default Rounding Initial.
-    // pub fn set_default_rounding_init(&self, value: bool) {
-    //     debug!("set_default_rounding_init: value = {}", value);
-    //     self.default_rounding_init.store(value, Ordering::Relaxed);
-    // }
 
     /// Sets the root frequency override and optionally sends it to the instrument.
     pub fn set_root_freq_override_note_no(&self, index: usize, send_tuning: bool) {
@@ -428,17 +420,6 @@ impl Tuner {
                 }
                 midi_batch.add_control_change(1, 28, 0); // RndIni
             }
-            // _ => { // Off or OffUnlessDefaultOn
-            //     if override_rounding_init == OverrideRoundingInit::Off
-            //         || !self.default_rounding_init.load(Ordering::Relaxed) {
-            //         // Turn off Rounding Initial
-            //         debug!("generate_rounding_params: Sending Rounding Initial Off");
-            //         if midi_batch.print_messages_on_adding {
-            //             println!("Sending Rounding Initial Off");
-            //         }
-            //         midi_batch.add_control_change(1, 28, 0); // RndIni
-            //     }
-            // }
         }
         if self.override_rounding_rate.load(Ordering::Relaxed) {
             // Rounding Mode Normal
