@@ -15,3 +15,5 @@
 # Recreate with: node make_junction.js
 /ui/@vivi
 /ui/components/@vivi
+
+.DS_Store
