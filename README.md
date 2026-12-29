@@ -145,9 +145,13 @@ The OSC port on which PitchGrid-Continuum Bridge is to listen for tunings from P
 
 <img src="docs\images\Rounding Overrides.png" alt="Rounding Overrides" style="zoom: 80%;" />
 
-With microtonal/xenharmonic tunings. it may be useful to constrain (to a greater or lesser extent) the fingerboard to play the pitches specified in the tuning table. So when a tuning is sent to the instrument, the preset's rounding parameters may optionally be overridden.
+With microtonal/xenharmonic tunings. it may be useful to constrain (to a greater or lesser extent) the fingerboard to play the pitches specified in the tuning table. So when a tuning is sent to the instrument, the preset's rounding parameters may optionally be overridden. The current preset's rounding parameters will  also be updated as required when rounding overrides are changed in PCB, provided PCB is connected to the editor, the instrument and PitchGrid.
 
-If Rounding override **Initial** is On, rounds each note's initial pitch to the key's specified  tuning pitch; otherwise the preset's Initial Rounding parameter is unchanged.
+Rounding override **Initial** has three options:
+
+- **On** turns Initial Rounding on, so that each note's initial pitch will be rounded to the key's specified  tuning pitch.
+- **Off** turns Initial Rounding off.
+- **No** leaves the preset's Initial Rounding parameter unchanged. If the current preset's Initial Rounding has already been changed by **On** or **Off**, the change will not be backed out.
 
 If Rounding override **Rate** is On, sets Rounding Mode to Normal with the specified **Rounding Rate** value; otherwise the preset's Rounding Mode and Rounding Rate parameters are unchanged.
 
@@ -155,4 +159,4 @@ Rounding override **Rate** On with **Rounding Rate** 127 (the maximum) effective
 
 ### Support and Feedback
 
-To report a bug, please  [raise an Issue](https://github.com/SimonORorke/PitchGrid-Continuum-Bridge/issues).  If you have a question, suggestion or comment, please [start or contribute to a Discussion](https://github.com/SimonORorke/PitchGrid-Continuum-Bridge/discussions).
+To report a bug, or submit a feature request, please  [raise an Issue](https://github.com/SimonORorke/PitchGrid-Continuum-Bridge/issues).  If you have a question or comment, please [start or contribute to a Discussion](https://github.com/SimonORorke/PitchGrid-Continuum-Bridge/discussions).
