@@ -139,7 +139,7 @@ The OSC port on which PitchGrid-Continuum Bridge is to listen for tunings from P
 
 ### Pitch Table
 
-<img src="docs\images\Pitch Table.png" alt="Pitch Table" style="zoom: 80%;" />The identifier of the pitch table to which the tuning is to be uploaded may be selected from the range 80 to 87, which the Haken firmware reserves for custom tuning grids.  Unless you will be using the instrument's custom tuning grids for purposes other than receiving PitchGrid tunings via PitchGrid-Continuum Bridge, you can safely leave this to the default, 80.
+<img src="docs\images\Pitch Table.png" alt="Pitch Table" style="zoom: 80%;" />The identifier of the pitch table to which the tuning is to be uploaded and saved may be selected from the range 80 to 87, which the Haken firmware reserves for custom tuning grids.  So you can save up to eight tunings to be used when your PC/Mac is not connected to your Continuum.  Otherwise you can just select tunings in Pitchgrid during performance, without changing the destination pitch table.
 
 ### Rounding Overrides
 
